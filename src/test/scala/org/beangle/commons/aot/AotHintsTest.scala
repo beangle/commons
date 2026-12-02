@@ -281,6 +281,23 @@ class AotHintsTest extends AnyFunSpec, Matchers {
         "org.beangle.commons.lang.annotation.description",
         "org.beangle.commons.lang.annotation.property")
     }
+
+    it("BuiltinAotHints registers Scala serialization closure") {
+      val registrar = new BuiltinAotHints
+      registrar.registering()
+      val names = registrar.aotHints.getSerializables.map(_.getName)
+      names should contain allOf (
+        "scala.Option",
+        "scala.Some",
+        "scala.None$",
+        "scala.collection.immutable.Set",
+        "scala.collection.immutable.Set$EmptySet$",
+        "scala.collection.immutable.Set$Set1",
+        "scala.collection.immutable.Set$Set2",
+        "scala.collection.immutable.Set$Set3",
+        "scala.collection.immutable.Set$Set4",
+        "scala.runtime.ModuleSerializationProxy")
+    }
   }
 
   describe("AotHints JNI registration") {

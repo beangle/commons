@@ -26,6 +26,7 @@ package org.beangle.commons.aot
  *  - 跨目录 `.zh_CN` 资源：i18n message bundle（`Messages` 经 globstar 跨层加载）；
  *  - mime 类型表：`MediaTypes` 经 `Resources.load` 加载的
  *    `org/beangle/commons/activation/mime.types` 与 `mime-default.types`；
+ *  - Scala 标准库序列化类型：Java 序列化缓存中的 `Option`/`Set` 及模块代理；
  *  - JDK URL 协议（http/https）handler：native 下 URL 机制按名反射实例化 handler，
  *    不注册则运行期 `openConnection` 抛 MalformedURLException。
  *
@@ -48,6 +49,7 @@ class BuiltinAotHints extends AotHintRegistrar {
       "library.properties", "font_metrics.properties")
     hints.registerPattern("org/beangle/commons/activation/mime.types")
     hints.registerPattern("org/beangle/commons/activation/mime-default.types")
+    registerScalaSerialization()
 
     hints.registerType(classOf[org.beangle.commons.lang.annotation.description])
     hints.registerType(classOf[org.beangle.commons.lang.annotation.value])
@@ -126,5 +128,25 @@ class BuiltinAotHints extends AotHintRegistrar {
     hints.registerConstructor(
       "sun.net.www.protocol.http.Handler",
       "sun.net.www.protocol.https.Handler")
+  }
+
+  /** Scala 标准库值经 Java 序列化时的类型闭包。
+   *
+   *  `Option`/`Set` 是缓存值中常见的字段类型，模块单例（如 `None`、空集合）在
+   *  反序列化时还会经 `ModuleSerializationProxy` 恢复。这些类型不属于某一个
+   *  业务模块，统一由 commons 注册。
+   */
+  private def registerScalaSerialization(): Unit = {
+    hints.registerSerializable(
+      classOf[scala.Option[?]],
+      classOf[scala.Some[?]],
+      scala.None.getClass,
+      classOf[scala.collection.immutable.Set[?]],
+      scala.collection.immutable.Set.empty.getClass,
+      scala.collection.immutable.Set(1).getClass,
+      scala.collection.immutable.Set(1, 2).getClass,
+      scala.collection.immutable.Set(1, 2, 3).getClass,
+      scala.collection.immutable.Set(1, 2, 3, 4).getClass,
+      classOf[scala.runtime.ModuleSerializationProxy])
   }
 }
