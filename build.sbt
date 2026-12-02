@@ -15,12 +15,12 @@ developers := List(
     id = "chaostone",
     name = "Tihua Duan",
     email = "duantihua@gmail.com",
-    url = uri("http://github.com/duantihua")
+    url = uri("https://github.com/duantihua")
   )
 )
 
 description := "The Beangle Commons Library"
-homepage := Some(uri("http://beangle.github.io/commons/index.html"))
+homepage := Some(uri("https://beangle.github.io/commons/index.html"))
 
 lazy val root = (project in file("."))
   .settings(
