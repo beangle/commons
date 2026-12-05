@@ -84,6 +84,11 @@ object TinyDecimal5 {
 
     def toDouble(x: TinyDecimal5): Double = x.doubleValue()
   }
+
+  extension (values: IterableOnce[TinyDecimal5])
+    /** Sums into [[Decimal5]] so intermediate totals are not limited to the TinyDecimal5 range. */
+    def sumDecimal5: Decimal5 =
+      values.iterator.foldLeft(Decimal5.Zero)((total, value) => total + value.toDecimal5)
 }
 
 /** Compact fixed 5-decimal value type backed by [[Int]]; see [[TinyDecimal5]] companion. */

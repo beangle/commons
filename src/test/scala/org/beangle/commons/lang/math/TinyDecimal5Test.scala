@@ -87,5 +87,14 @@ class TinyDecimal5Test extends AnyFunSpec, Matchers {
       num.parseString("1.25") should be(Some(TinyDecimal5.of("1.25")))
       num.parseString("bad") should be(None)
     }
+
+    it("sums into Decimal5 to avoid intermediate overflow") {
+      val values = Seq(TinyDecimal5.MaxValue, TinyDecimal5.MaxValue)
+      values.sumDecimal5.toString should equal("42949.67294")
+      Seq.empty[TinyDecimal5].sumDecimal5 should be(Decimal5.Zero)
+      intercept[ArithmeticException] {
+        values.sum
+      }
+    }
   }
 }
