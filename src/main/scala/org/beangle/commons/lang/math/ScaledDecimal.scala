@@ -57,6 +57,16 @@ private object ScaledDecimal {
 
   def ofFloatInt(n: Float): Int = scaleToInt(jm.BigDecimal(jl.Float.toString(n)))
 
+  def multiplyLong(a: Long, b: Long): Long = {
+    val product = jm.BigDecimal.valueOf(a).multiply(jm.BigDecimal.valueOf(b))
+    product.divide(jm.BigDecimal.valueOf(FactorLong), 0, RoundingMode.HALF_UP).longValueExact()
+  }
+
+  def multiplyInt(a: Int, b: Int): Int = {
+    val product = jm.BigDecimal.valueOf(a.toLong).multiply(jm.BigDecimal.valueOf(b.toLong))
+    product.divide(jm.BigDecimal.valueOf(FactorLong), 0, RoundingMode.HALF_UP).intValueExact()
+  }
+
   def toBigDecimal(value: Long): jm.BigDecimal = jm.BigDecimal.valueOf(value, Scale)
 
   def toBigDecimal(value: Int): jm.BigDecimal = jm.BigDecimal.valueOf(value.toLong, Scale)

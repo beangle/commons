@@ -55,6 +55,37 @@ object Decimal5 {
   def of(n: Float): Decimal5 = apply(ScaledDecimal.ofFloatLong(n))
 
   def of(tiny: TinyDecimal5): Decimal5 = apply(tiny.value.toLong)
+
+  given Numeric[Decimal5] = new Numeric[Decimal5] {
+
+    override def zero: Decimal5 = Decimal5.Zero
+
+    override def one: Decimal5 = Decimal5(ScaledDecimal.FactorLong)
+
+    def compare(x: Decimal5, y: Decimal5): Int = x.compare(y)
+
+    def plus(x: Decimal5, y: Decimal5): Decimal5 = x + y
+
+    def minus(x: Decimal5, y: Decimal5): Decimal5 = x - y
+
+    def times(x: Decimal5, y: Decimal5): Decimal5 =
+      Decimal5(ScaledDecimal.multiplyLong(x.value, y.value))
+
+    def negate(x: Decimal5): Decimal5 = -x
+
+    def fromInt(x: Int): Decimal5 = Decimal5.of(JBigDecimal.valueOf(x.toLong))
+
+    def parseString(str: String): Option[Decimal5] =
+      scala.util.Try(Decimal5.of(str)).toOption
+
+    def toInt(x: Decimal5): Int = x.intValue()
+
+    def toLong(x: Decimal5): Long = x.longValue()
+
+    def toFloat(x: Decimal5): Float = x.floatValue()
+
+    def toDouble(x: Decimal5): Double = x.doubleValue()
+  }
 }
 
 /** Fixed 5-decimal value type backed by [[Long]]; see [[Decimal5]] companion for range and DB mapping. */

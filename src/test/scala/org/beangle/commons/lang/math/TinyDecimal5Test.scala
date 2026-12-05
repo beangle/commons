@@ -60,5 +60,32 @@ class TinyDecimal5Test extends AnyFunSpec, Matchers {
     it("converts to BigDecimal exactly") {
       TinyDecimal5.of("0.00123").toBigDecimal should equal(new BigDecimal("0.00123"))
     }
+
+    it("supports sum through Numeric") {
+      Seq(TinyDecimal5.of("1.5"), TinyDecimal5.of("2.25")).sum.toString should equal("3.75")
+      Seq.empty[TinyDecimal5].sum should be(TinyDecimal5.Zero)
+    }
+
+    it("multiplies via Numeric with HALF_UP rounding") {
+      val num = summon[Numeric[TinyDecimal5]]
+      num.times(TinyDecimal5.of("2.5"), TinyDecimal5.of("3")).toString should equal("7.5")
+      num.times(TinyDecimal5.of("1.23456"), TinyDecimal5.of("1.23456")).toString should equal("1.52414")
+    }
+
+    it("throws on overflow when multiplying or converting from Int") {
+      val num = summon[Numeric[TinyDecimal5]]
+      intercept[ArithmeticException] {
+        num.times(TinyDecimal5.MaxValue, TinyDecimal5.of("2"))
+      }
+      intercept[ArithmeticException] {
+        num.fromInt(30000)
+      }
+    }
+
+    it("parses strings via Numeric") {
+      val num = summon[Numeric[TinyDecimal5]]
+      num.parseString("1.25") should be(Some(TinyDecimal5.of("1.25")))
+      num.parseString("bad") should be(None)
+    }
   }
 }

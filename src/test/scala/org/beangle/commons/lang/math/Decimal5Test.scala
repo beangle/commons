@@ -90,5 +90,30 @@ class Decimal5Test extends AnyFunSpec, Matchers {
       Decimal5.MinValue.toString should equal("-92233720368547.75808")
       Decimal5.MaxValue.toString should equal("92233720368547.75807")
     }
+
+    it("supports sum through Numeric") {
+      Seq(Decimal5.of("1.5"), Decimal5.of("2.25")).sum.toString should equal("3.75")
+      Seq.empty[Decimal5].sum should be(Decimal5.Zero)
+    }
+
+    it("multiplies via Numeric with HALF_UP rounding") {
+      val num = summon[Numeric[Decimal5]]
+      num.times(Decimal5.of("2.5"), Decimal5.of("3")).toString should equal("7.5")
+      num.times(Decimal5.of("1.23456"), Decimal5.of("1.23456")).toString should equal("1.52414")
+    }
+
+    it("converts from Int and throws on multiplication overflow") {
+      val num = summon[Numeric[Decimal5]]
+      num.fromInt(3).toString should equal("3")
+      intercept[ArithmeticException] {
+        num.times(Decimal5.MaxValue, Decimal5.of("2"))
+      }
+    }
+
+    it("parses strings via Numeric") {
+      val num = summon[Numeric[Decimal5]]
+      num.parseString("1.25") should be(Some(Decimal5.of("1.25")))
+      num.parseString("bad") should be(None)
+    }
   }
 }

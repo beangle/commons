@@ -53,6 +53,37 @@ object TinyDecimal5 {
   def of(n: Double): TinyDecimal5 = apply(ScaledDecimal.ofDoubleInt(n))
 
   def of(n: Float): TinyDecimal5 = apply(ScaledDecimal.ofFloatInt(n))
+
+  given Numeric[TinyDecimal5] = new Numeric[TinyDecimal5] {
+
+    override def zero: TinyDecimal5 = TinyDecimal5.Zero
+
+    override def one: TinyDecimal5 = TinyDecimal5(ScaledDecimal.FactorInt)
+
+    def compare(x: TinyDecimal5, y: TinyDecimal5): Int = x.compare(y)
+
+    def plus(x: TinyDecimal5, y: TinyDecimal5): TinyDecimal5 = x + y
+
+    def minus(x: TinyDecimal5, y: TinyDecimal5): TinyDecimal5 = x - y
+
+    def times(x: TinyDecimal5, y: TinyDecimal5): TinyDecimal5 =
+      TinyDecimal5(ScaledDecimal.multiplyInt(x.value, y.value))
+
+    def negate(x: TinyDecimal5): TinyDecimal5 = -x
+
+    def fromInt(x: Int): TinyDecimal5 = TinyDecimal5.of(JBigDecimal.valueOf(x.toLong))
+
+    def parseString(str: String): Option[TinyDecimal5] =
+      scala.util.Try(TinyDecimal5.of(str)).toOption
+
+    def toInt(x: TinyDecimal5): Int = x.intValue()
+
+    def toLong(x: TinyDecimal5): Long = x.longValue()
+
+    def toFloat(x: TinyDecimal5): Float = x.floatValue()
+
+    def toDouble(x: TinyDecimal5): Double = x.doubleValue()
+  }
 }
 
 /** Compact fixed 5-decimal value type backed by [[Int]]; see [[TinyDecimal5]] companion. */
