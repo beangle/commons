@@ -128,7 +128,11 @@ object BeanInfo {
         getters.get(name) match
           case Some(g) =>
             val setter = setters.get(name)
-            val meta = MetaModel.Property(name, TypeInfo.get(g.getReturnType), isTransient = false, isOptional = false,
+            val ti = MetaLoader.typeof(g.getReturnType, g.getGenericReturnType, Map.empty)
+            val (propType, optional) = ti match
+              case o: TypeInfo.OptionType => (o.elementType, true)
+              case other                  => (other, false)
+            val meta = MetaModel.Property(name, propType, isTransient = false, isOptional = optional,
               g.getName, setter.map(_.getName))
             val pi = PropertyInfo(meta, Invokers.unreflect(lookup, g), setter.map(m => Invokers.unreflect(lookup, m)))
             (acc._1 + (name -> pi), acc._2)

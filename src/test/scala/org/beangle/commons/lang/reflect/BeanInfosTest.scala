@@ -231,7 +231,19 @@ class BeanInfosTest extends AnyFunSpec, Matchers {
       val e = intercept[RuntimeException](BeanInfos.get(classOf[String]))
       assert(e.getMessage.contains("Cannot reflect class"))
     }
+
+    it("complete missing JavaBean getter with Option generic type") {
+      val a = BeanInfos.register(MetaModels.of(classOf[T2]))
+      assert(a.properties.contains("name"))
+      val typeinfo = a.properties("name").typeinfo
+      assert(typeinfo.isInstanceOf[OptionType])
+      assert(typeinfo.asInstanceOf[OptionType].elementType.clazz == classOf[String])
+    }
   }
 }
 
 case class CaseT(name: String)
+
+class T2 {
+  def getName(): Option[String] = None
+}
