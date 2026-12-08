@@ -298,6 +298,38 @@ class AotHintsTest extends AnyFunSpec, Matchers {
         "scala.collection.immutable.Set$Set4",
         "scala.runtime.ModuleSerializationProxy")
     }
+
+    it("BuiltinAotHints registers @value types for ValueType reflection") {
+      val registrar = new BuiltinAotHints
+      registrar.registering()
+      val entries = reflectEntries(registrar.aotHints)
+        .filter(e => e("type").toString.startsWith("org.beangle.commons.lang."))
+        .map(e => (e("type").toString, e))
+        .toMap
+      Seq(
+        "org.beangle.commons.lang.math.Decimal5",
+        "org.beangle.commons.lang.math.TinyDecimal5",
+        "org.beangle.commons.lang.math.Fraction",
+        "org.beangle.commons.lang.math.SmallFraction",
+        "org.beangle.commons.lang.math.Interval",
+        "org.beangle.commons.lang.math.SmallInterval",
+        "org.beangle.commons.lang.time.HourMinute",
+        "org.beangle.commons.lang.time.WeekState") foreach { name =>
+        val entry = entries(name)
+        entry("allDeclaredFields") shouldBe true
+        entry("allPublicConstructors") shouldBe true
+      }
+      val serializables = registrar.aotHints.getSerializables.map(_.getName)
+      serializables should contain allOf (
+        "org.beangle.commons.lang.math.Decimal5",
+        "org.beangle.commons.lang.math.TinyDecimal5",
+        "org.beangle.commons.lang.math.Fraction",
+        "org.beangle.commons.lang.math.SmallFraction",
+        "org.beangle.commons.lang.math.Interval",
+        "org.beangle.commons.lang.math.SmallInterval",
+        "org.beangle.commons.lang.time.HourMinute",
+        "org.beangle.commons.lang.time.WeekState")
+    }
   }
 
   describe("AotHints JNI registration") {

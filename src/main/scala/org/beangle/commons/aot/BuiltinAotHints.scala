@@ -50,6 +50,7 @@ class BuiltinAotHints extends AotHintRegistrar {
     hints.registerPattern("org/beangle/commons/activation/mime.types")
     hints.registerPattern("org/beangle/commons/activation/mime-default.types")
     registerScalaSerialization()
+    registerValueTypes()
 
     hints.registerType(classOf[org.beangle.commons.lang.annotation.description])
     hints.registerType(classOf[org.beangle.commons.lang.annotation.value])
@@ -148,5 +149,34 @@ class BuiltinAotHints extends AotHintRegistrar {
       scala.collection.immutable.Set(1, 2, 3).getClass,
       scala.collection.immutable.Set(1, 2, 3, 4).getClass,
       classOf[scala.runtime.ModuleSerializationProxy])
+  }
+
+  /** `@value` 类型的反射与 Java 序列化契约。
+   *
+   * `org.beangle.data.hibernate.udt.ValueType` 在运行期通过 `getDeclaredFields`
+   * 找到值字段，并用公共构造器完成 wrap/unwrap；GraalVM 默认策略不含字段，
+   * 不登记会在构建 SessionFactory 时报 "Cannot find field"。
+   *
+   * 这些类型同时实现 Serializable，可能出现在查询缓存键/值等 Java 序列化链路，
+   * 因此一并登记 serialization；它不能替代上面的反射登记。
+   *
+   * Decimal5/TinyDecimal5 在 ORM 映射中按 decimal 处理，不走 ValueType，但同属
+   * `@value` 类型，一并登记以免下游按普通值类型使用时再次踩坑。
+   */
+  private def registerValueTypes(): Unit = {
+    val valueTypePolicy = AotPolicy(Set(
+      AotPolicy.Category.PublicConstructors,
+      AotPolicy.Category.DeclaredFields))
+    val types = Seq(
+      classOf[org.beangle.commons.lang.math.Decimal5],
+      classOf[org.beangle.commons.lang.math.TinyDecimal5],
+      classOf[org.beangle.commons.lang.math.Fraction],
+      classOf[org.beangle.commons.lang.math.SmallFraction],
+      classOf[org.beangle.commons.lang.math.Interval],
+      classOf[org.beangle.commons.lang.math.SmallInterval],
+      classOf[org.beangle.commons.lang.time.HourMinute],
+      classOf[org.beangle.commons.lang.time.WeekState])
+    types.foreach(t => hints.registerType(t, valueTypePolicy))
+    hints.registerSerializable(types*)
   }
 }
