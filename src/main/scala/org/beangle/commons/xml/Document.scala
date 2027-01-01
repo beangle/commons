@@ -22,6 +22,7 @@ import org.w3c.dom.{Document as XmlDocument, Element as XmlElement, Text as XmlT
 
 import java.io.{ByteArrayInputStream, File, FileInputStream, InputStream}
 import java.net.URL
+import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
 /** W3C Document parsing factory. */
@@ -46,6 +47,13 @@ object Document {
   def parse(in: InputStream): Document = {
     val factory = DocumentBuilderFactory.newInstance()
     factory.setNamespaceAware(false)
+    factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+    factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+    factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
+    factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+    factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+    factory.setXIncludeAware(false)
+    factory.setExpandEntityReferences(false)
     val docBuilder = factory.newDocumentBuilder()
     val doc = docBuilder.parse(in)
     in.close()

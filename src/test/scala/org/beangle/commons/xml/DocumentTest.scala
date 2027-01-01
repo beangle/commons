@@ -21,6 +21,9 @@ import org.beangle.commons.io.IOs
 import org.beangle.commons.lang.ClassLoaders
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
+import org.xml.sax.SAXParseException
+
+import java.nio.file.Files
 
 class DocumentTest extends AnyFunSpec, Matchers {
   val doc = Document.parse(IOs.readString(ClassLoaders.getResource("document-test.xml").get.openStream()))
@@ -117,6 +120,29 @@ class DocumentTest extends AnyFunSpec, Matchers {
           |</table>
           |""".stripMargin
       assert(doc.toXml.trim().equals(expected.trim()))
+    }
+    it("reject DTD and external entities") {
+      val secret = Files.createTempFile("beangle-xxe-", ".txt")
+      try {
+        Files.writeString(secret, "xxe-secret")
+        val internalDtd =
+          s"""<?xml version="1.0"?>
+             |<!DOCTYPE foo [<!ENTITY xxe SYSTEM "${secret.toUri}">]>
+             |<foo>&xxe;</foo>""".stripMargin
+        intercept[SAXParseException] {
+          Document.parse(internalDtd)
+        }
+
+        val externalDtd =
+          s"""<?xml version="1.0"?>
+             |<!DOCTYPE foo SYSTEM "${secret.toUri}">
+             |<foo/>""".stripMargin
+        intercept[SAXParseException] {
+          Document.parse(externalDtd)
+        }
+      } finally {
+        Files.deleteIfExists(secret)
+      }
     }
   }
 
