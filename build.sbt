@@ -29,5 +29,4 @@ lazy val root = (project in file("."))
     libraryDependencies ++= Seq(slf4j % "optional", logback_classic % "optional", logback_core % "optional"),
     libraryDependencies ++= Seq(jexl3 % "optional", apache_commons_compress % "optional"),
     libraryDependencies ++= Seq(jul_to_slf4j % "optional", scalatest),
-    libraryDependencies += "com.swoval" % "file-tree-views" % "2.1.12" % "optional",
   )
